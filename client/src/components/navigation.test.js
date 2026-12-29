@@ -4,11 +4,21 @@ import { MemoryRouter } from 'react-router';
 import { expect, it, vi } from 'vitest';
 
 import { useSession } from '@/features/auth/session';
+import { useIsInstalled } from '@/lib/installApp';
 
 import { BottomNav } from './BottomNav';
 import { Header } from './Header';
+import { MoreMenu } from './MoreMenu';
 
 vi.mock('@/features/auth/session', () => ({ useSession: vi.fn() }));
+vi.mock('@/lib/installApp', () => ({ askToInstall: vi.fn(), useIsInstalled: vi.fn(() => false) }));
+// An open menu, drawn in place.
+vi.mock('@/components/ui/dropdown-menu', () => ({
+  DropdownMenu: 'div',
+  DropdownMenuTrigger: ({ children }) => createElement('button', null, children),
+  DropdownMenuContent: ({ children }) => createElement('ul', null, children),
+  DropdownMenuItem: ({ children }) => createElement('li', null, children),
+}));
 
 const GUEST = { status: 'guest' };
 const KOFI = { status: 'user', user: { nickname: 'kofi_codes' } };
@@ -55,12 +65,28 @@ it('shows the icon and the name in the header, next to the links', () => {
     ['Search', '/search', true],
     ['Upload', '/upload', false],
     ['Leaderboard', '/leaderboard', false],
-    ['Log in', '/login', false], // the circle on phones
-    ['Log in', '/login', false], // wide screens
+    ['Log in', '/login', false],
+    ['About', '/about', false], // in the menu
   ]);
 });
 
-it('opens your own page from the circle on phones', () => {
-  const [, ...links] = readLinks(render(Header, '/search', KOFI));
-  expect(links).toContainEqual(['KYour profile', '/u/kofi_codes', false]);
+it('has the same three rows behind the three dots for everyone', () => {
+  for (const session of [GUEST, KOFI, { status: 'restoring' }]) {
+    const html = render(MoreMenu, '/', session);
+    expect(html).toMatch(/<button[^>]*>.*More options.*<\/button>/);
+    expect(html.match(/<li>.*?<\/li>/g).map((row) => row.replace(/<[^>]+>/g, ''))).toEqual(['About', 'Install app', 'Share app']);
+  }
+  expect(readLinks(render(MoreMenu, '/'))).toEqual([['About', '/about', false]]);
+});
+
+it('leaves out Install app once it is installed', () => {
+  useIsInstalled.mockReturnValueOnce(true);
+  expect(render(MoreMenu, '/')).not.toContain('Install app');
+});
+
+it('has one account link on wide screens: your own page, or log in for guests', () => {
+  const lastLink = (session) => readLinks(render(Header, '/search', session)).findLast(([, to]) => to !== '/about');
+  expect(lastLink(KOFI)).toEqual(['kofi_codes', '/u/kofi_codes', false]);
+  expect(lastLink(GUEST)).toEqual(['Log in', '/login', false]);
+  expect(render(Header, '/search', KOFI)).not.toContain('Log out'); // it is on the profile page
 });

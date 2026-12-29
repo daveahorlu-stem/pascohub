@@ -28,6 +28,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { CourseAutocomplete } from '@/features/schools/CourseAutocomplete';
 import { SchoolPicker } from '@/features/schools/SchoolPicker';
 
@@ -105,7 +111,7 @@ export default function UiPreviewPage() {
           onRetry={() => toast.success('Trying again')}
         />
       </Section>
-      <Section title="Card, dialog and toasts">
+      <Section title="Card, dialog, menu and toasts">
         <Overlays />
       </Section>
       <Section title="Colours">
@@ -222,6 +228,15 @@ function Overlays() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">Menu</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>First</DropdownMenuItem>
+            <DropdownMenuItem>Second</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );
