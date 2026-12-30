@@ -203,9 +203,9 @@ Do not introduce new packages or change package manifests until the lead approve
 
 **Phase 3A — Use the existing account against the confirmed live URL**
 - [x] Map the existing `Login_Name` and `Login_password` secrets into the test process as `E2E_USERNAME` and `E2E_PASSWORD`.
-- [ ] Establish the first successful login result and record the post-login destination.
+- [x] Establish the first successful login result and record the post-login destination: the retry authenticated and returned to `/upload`.
 - [ ] Verify navigation between the authenticated Upload page and the user's own profile; verify direct `/profile` navigation resolves to the profile route.
-- [ ] Verify session persistence across reloads and navigation.
+- [x] Verify session persistence across reloads: the authenticated Upload page remained available after refresh. Cross-page navigation/logout remain pending.
 - [ ] Verify logout and that a protected route returns to login afterwards.
 - [ ] Verify expected handling of invalid credentials only after the first successful login baseline is established; avoid repeated attempts that could trigger account lockout/rate limits.
 - [ ] Verify authenticated pages and account information in read-only mode.
