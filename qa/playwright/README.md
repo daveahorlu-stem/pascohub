@@ -51,3 +51,10 @@ students' content or identifying details, the test fixture:
 - redacts uploader nicknames in paper API responses;
 - removes thumbnail and file URLs from recorded paper API responses; and
 - hides the paper-scan area and uploader link from screenshots and trace DOM snapshots.
+
+
+## Authentication safety gate
+
+The authenticated production test is intentionally skipped unless the repository Actions variable `E2E_AUTH_ENABLED` is set to `true`. Before enabling it, delete the partial run artifact that contains unsafe failure context, rotate the QA account password, and update the `Login_password` Actions secret. Do not paste credentials into issues, commits, logs, or chat.
+
+The auth test runs only in desktop Chromium, with retries disabled, a longer timeout for the production cold start, traces disabled, and a redacted screenshot plus blank-page cleanup on failure. The account menu's expected My profile item is a soft assertion; the test also checks the protected `/profile` redirect directly. No upload or production write is performed.
