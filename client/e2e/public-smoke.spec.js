@@ -46,6 +46,13 @@ test('a public paper can be opened from search when one is available', async ({ 
   await firstPaperLink.click();
   await expect(page.locator('main article')).toBeVisible({ timeout: 90_000 });
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+
+  const paperUrl = page.url();
+  await page.reload();
+  await expect(page.locator('main article')).toBeVisible({ timeout: 90_000 });
+  await expect(page).toHaveURL(paperUrl);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Search', exact: true })).toBeVisible();
 });
 
 test('the public About page has no horizontal overflow at supported widths', async ({ page }) => {
@@ -58,4 +65,15 @@ test('the public About page has no horizontal overflow at supported widths', asy
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       .toBe(true);
   }
+});
+
+
+test('a guest is redirected from Upload to login without opening the upload form', async ({ page }) => {
+  await page.goto('/upload');
+
+  await expect(page).toHaveURL(/\\/login\\?next=%2Fupload$/);
+  await expect(page.getByRole('heading', { name: 'Log in', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Nickname or email')).toBeVisible();
+  await expect(page.getByLabel('Password')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible();
 });
