@@ -1,0 +1,67 @@
+name: Public browser smoke
+
+on:
+  push:
+    branches:
+      - chore/qa-browser-smoke
+  pull_request:
+    branches:
+      - develop
+    paths:
+      - "client/**"
+      - ".github/workflows/playwright-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  public-smoke:
+    name: Public production smoke (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://pascohub.vercel.app' }}
+    steps:
+      - name: Check out the fork
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install client dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Install the pinned Playwright runner
+        working-directory: client
+        run: npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.66.1
+
+      - name: Install Chromium and system dependencies
+        working-directory: client
+        run: npx playwright install --with-deps chromium
+
+      - name: Run public browser checks
+        working-directory: client
+        run: npx playwright test
+
+      - name: Write CI summary and run manifest
+        if: always()
+        working-directory: client
+        run: node e2e/write-ci-summary.mjs
+
+      - name: Upload HTML report and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pascohub-playwright-${{ github.run_number }}-${{ github.sha }}
+          path: client/test-results/
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 6
