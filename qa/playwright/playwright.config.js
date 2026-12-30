@@ -19,8 +19,8 @@ export default defineConfig({
     baseURL,
     actionTimeout: 10_000,
     navigationTimeout: 25_000,
-    screenshot: 'off',
-    trace: 'off',
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
     video: 'off',
   },
   projects: [

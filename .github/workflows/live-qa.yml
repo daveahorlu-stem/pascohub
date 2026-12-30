@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: live-qa-${ github.ref }
+  group: live-qa-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      BASE_URL: ${ github.event.inputs.base_url || 'https://pascohub.vercel.app' }
+      BASE_URL: ${{ github.event.inputs.base_url || 'https://pascohub.vercel.app' }}
     steps:
       - name: Check out QA branch
         uses: actions/checkout@v5
@@ -50,11 +50,11 @@ jobs:
         working-directory: qa/playwright
         run: npm test
 
-      - name: Upload Playwright HTML report
+      - name: Upload Playwright HTML report and failure evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: live-qa-report-${ github.run_number }
+          name: live-qa-report-${{ github.run_number }}
           path: |
             qa/playwright/playwright-report/
             qa/playwright/test-results/
