@@ -1,0 +1,62 @@
+name: Live browser QA
+
+on:
+  push:
+    branches:
+      - chore/qa-live-browser-tests
+    paths:
+      - ".github/workflows/live-qa.yml"
+      - "qa/playwright/**"
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Live site URL to test (defaults to PascoBooks production)"
+        required: false
+        type: string
+        default: "https://pascohub.vercel.app"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-qa-${ github.ref }
+  cancel-in-progress: true
+
+jobs:
+  live-qa:
+    name: Read-only live-site checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BASE_URL: ${ github.event.inputs.base_url || 'https://pascohub.vercel.app' }
+    steps:
+      - name: Check out QA branch
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install isolated QA dependencies
+        working-directory: qa/playwright
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium
+        working-directory: qa/playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Run live-site browser tests
+        working-directory: qa/playwright
+        run: npm test
+
+      - name: Upload Playwright HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-qa-report-${ github.run_number }
+          path: |
+            qa/playwright/playwright-report/
+            qa/playwright/test-results/
+          if-no-files-found: warn
+          retention-days: 14
