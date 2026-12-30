@@ -40,3 +40,11 @@ On PowerShell, set the URL first with `$env:E2E_BASE_URL = "https://pascohub.ver
 - Pull-request CI run #4: client lint/build passed; 31 Vitest files and 222 tests passed. Server lint/build passed; 8 Vitest files and 147 tests passed.
 - The PR-run artifact was uploaded successfully: [download Playwright report](https://github.com/daveahorlu-stem/pascohub/actions/runs/52759332965/artifacts/18243703015).
 - Both browser runs were anonymous and read-only. No production records or files were created or changed.
+
+## Expanded production-safe journey verification (2026-12-30)
+
+- Final branch push browser run #8: 10/10 passed across Chromium desktop (1280 × 800) and mobile (360 × 800).
+- Added an anonymous guest access check for `/upload`: the app redirects to login and does not render the upload form.
+- Extended the public paper journey to verify direct reload and browser Back navigation.
+- The [latest report artifact](https://github.com/daveahorlu-stem/pascohub/actions/runs/52760036819/artifacts/18243314560) uploaded successfully and is retained for 30 days.
+- All checks remained anonymous and read-only; no production data or storage writes were performed.
