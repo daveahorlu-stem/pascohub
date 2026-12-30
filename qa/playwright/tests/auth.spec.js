@@ -5,6 +5,8 @@ import { test, expect } from './fixtures.js';
 test.use({ trace: 'off' });
 
 test('QA account can log in, navigate protected pages, reload, and log out', async ({ page }) => {
+  // The same QA account must not be signed in concurrently from multiple device projects.
+  test.skip(test.info().project.name !== 'desktop-chromium', 'Run the single-account authentication journey once per CI run.');
   const username = process.env.E2E_USERNAME;
   const password = process.env.E2E_PASSWORD;
 
@@ -16,14 +18,13 @@ test('QA account can log in, navigate protected pages, reload, and log out', asy
   await expect(page).toHaveURL((url) => url.pathname === '/login' && url.searchParams.has('next'));
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
 
-  const usernameField = page.getByLabel('Nickname or email');
-  await usernameField.fill(username);
-  await page.getByLabel('Password').fill(password);
-
-  // Keep the account identifier out of failure screenshots.
+  // Mask credential fields before typing so failure screenshots cannot expose the account identifier.
   await page.addStyleTag({
     content: 'input[autocomplete="username"] { color: transparent !important; text-shadow: none !important; caret-color: transparent !important; }',
   });
+  const usernameField = page.getByLabel('Nickname or email');
+  await usernameField.fill(username);
+  await page.getByLabel('Password').fill(password);
 
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
 
