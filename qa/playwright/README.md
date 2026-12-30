@@ -9,6 +9,8 @@ client/server test setup.
 - Search page, KNUST selection, and the Top sort control.
 - Opening a public paper directly and refreshing that URL.
 - The guest sign-in gate in front of Upload.
+- One authenticated production-safe journey using the existing QA account: login to the originally requested Upload page, reload, navigate to My profile, return to Upload, and log out.
+- No successful upload or other persistent production write.
 - Horizontal overflow at desktop, 360 px, and 390 px.
 
 Chromium is used at 1365x900, 360x800, and 390x844. The default target is:
@@ -39,7 +41,9 @@ URL with BASE_URL when testing a specific preview.
 
 ## Production safety
 
-The suite is read-only: it does not sign up, log in, upload, vote, report, or delete.
+The public suite is anonymous and read-only. The authenticated suite signs in with the existing QA account to inspect protected pages and navigation only; it does not sign up, submit an upload, vote, report, create/modify records, or delete.
+
+The workflow maps the existing GitHub Actions secrets `Login_Name` and `Login_password` to `E2E_USERNAME` and `E2E_PASSWORD`. Never print or copy their values. The authentication spec keeps failure screenshots enabled but disables trace retention for that spec because traces can capture form actions and request payloads. Public browser tests continue retaining failure traces.
 
 Failure screenshots and traces are enabled. To keep evidence useful without preserving
 students' content or identifying details, the test fixture:
