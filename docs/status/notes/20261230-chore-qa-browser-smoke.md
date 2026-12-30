@@ -1,0 +1,34 @@
+# Public browser smoke suite (2026-12-30)
+
+Branch `chore/qa-browser-smoke` · Related plan: PR #1 · Agent: ChatGPT
+
+- Added a pinned Playwright Test runner configuration with Chromium desktop and 360 px mobile profiles.
+- Added anonymous, read-only checks for the welcome/browse flow, Search, opening a public paper when available, and horizontal overflow at 320, 360, 768 and 1280 px.
+- Added an Actions workflow for the first branch proof, relevant PR changes and manual dispatch.
+- Configured failure screenshots, traces and videos, plus HTML, JUnit and JSON reports.
+- Added a run manifest and job summary; the workflow artifact is retained for 30 days.
+- The runner is installed at pinned version `@playwright/test@1.66.1` in CI without changing the lead-owned package manifests or lock files. The same command is documented for local execution.
+- The workflow uses `https://pascohub.vercel.app` by default or the Actions variable `E2E_BASE_URL` when set.
+- Credential secrets are not passed to this public smoke job. Login, upload submission, votes, reports, deletes and other writes remain out of production testing.
+
+**Safety and scope**
+
+- Every active test is anonymous and read-only.
+- If Search explicitly reports no public papers, the paper-opening test is marked skipped rather than falsely passed.
+- This is a production smoke test, not a test of an un-deployed PR preview. Branch/PR code correctness remains covered by the existing lint, build and Vitest workflow.
+- Authenticated journeys and synthetic successful uploads require an isolated QA/staging database and storage target before implementation.
+
+**Local test**
+
+From the repository root, run:
+
+```sh
+cd client
+npm ci
+npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.66.1
+npx playwright install chromium
+E2E_BASE_URL=https://pascohub.vercel.app npx playwright test
+npx playwright show-report test-results/html-report
+```
+
+On PowerShell, set the URL first with `$env:E2E_BASE_URL = "https://pascohub.vercel.app"`.
