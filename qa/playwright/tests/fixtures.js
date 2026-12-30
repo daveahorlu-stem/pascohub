@@ -82,7 +82,12 @@ export const test = base.extend({
       });
     });
 
-    await use(page);
+    try {
+      await use(page);
+    } finally {
+      // Drain/ignore any in-flight redaction routes when a test finishes or times out.
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    }
   },
 });
 
