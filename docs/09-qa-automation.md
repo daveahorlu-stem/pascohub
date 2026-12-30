@@ -261,3 +261,14 @@ Upload validation is split into two distinct scopes:
 The documented upload limits are JPEG, PNG, WebP and PDF; 10 MB maximum per file; up to 10 images or one PDF; no multiple PDFs and no mixing images with a PDF. HEIC support may vary by browser. Keep format/size validation results separate from successful upload-processing results.
 
 For evidence, keep screenshots and failure traces for the public read-only suite. The credential-entry authentication spec must not retain a trace because browser traces can capture form actions and request payloads; keep failure screenshots enabled with the credential fields visually redacted. Never attach authentication storage state or secret values to artifacts.
+
+
+## 14. First live authentication baseline (30 December 2026)
+
+The first production run reached the login form and, on its retry after the site displayed its server-waking state, successfully authenticated the existing QA account and reached the protected Upload page. The authenticated Upload page remained available after a refresh. The run did not complete the navigation/logout journey: the production account menu snapshot exposed Log out but did not expose the expected My profile menu item. The protected `/profile` route is present in the repository router and redirects to `/u/:nickname`; the next run checks this route directly while separately retaining a soft assertion for the missing menu item.
+
+The first run was interrupted while the suite was being corrected and is not a completed report. Its artifact contains failure evidence from the partial run, not a final HTML report. The authentication failure context serialized entered form values. Treat that artifact as sensitive: delete it from the Actions run, rotate the QA account password, and update the `Login_password` repository secret. Do not share or retain that artifact.
+
+**Authentication is now gated:** the workflow passes repository variable `E2E_AUTH_ENABLED` to the auth spec. Keep it unset/false until the QA password has been rotated, the old run artifact has been deleted, and the `Login_password` secret has been updated. Set `E2E_AUTH_ENABLED=true` only after those steps. The auth test runs once on desktop only, has no automatic retry (to avoid repeated sign-ins), allows for the production cold-start window, disables traces, blurs the username in its manual failure screenshot, and navigates to a blank page before Playwright creates any failure DOM snapshot.
+
+The public smoke suite also exposed separate reliability issues: the paper-list check remained in its loading state, and the global response-redaction route could still be in flight when a test ended. The fixture now tears down routes with `page.unrouteAll({ behavior: 'ignoreErrors' })`; public list/search loading behaviour still needs a separate follow-up diagnosis. Do not interpret these partial-run failures as evidence that the production site is broken without a clean rerun.
