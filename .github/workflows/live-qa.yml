@@ -51,6 +51,7 @@ jobs:
         env:
           E2E_USERNAME: ${{ secrets.Login_Name }}
           E2E_PASSWORD: ${{ secrets.Login_password }}
+          E2E_AUTH_ENABLED: ${{ vars.E2E_AUTH_ENABLED }}
         run: npm test
 
       - name: Upload Playwright HTML report and failure evidence
