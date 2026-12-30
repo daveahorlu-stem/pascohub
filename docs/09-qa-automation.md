@@ -30,7 +30,7 @@ The QA layer will be added alongside the existing lint, build and Vitest checks.
 
 **Environment rule:** preview tests must target a preview deployment for the commit being tested. Production tests must target the deployed production version; they cannot prove that an unmerged branch works.
 
-The first implementation should prove the Playwright runner and artifact upload on this fork before enabling schedules or production triggers. A workflow added only on a non-default branch may not be available to GitHub's manual-dispatch UI until it exists on the default branch. Use a branch push trigger for the first proof.
+The first implementation should prove the Playwright runner and artifact upload on this fork before enabling schedules or production triggers. Because the supplied initial target is production, its first run must be limited to anonymous, read-only public-page checks; do not perform login, uploads, writes or destructive actions against this target. A workflow added only on a non-default branch may not be available to GitHub's manual-dispatch UI until it exists on the default branch. Use a branch push trigger for the first proof.
 
 ## 3. Test account and secrets
 
@@ -47,9 +47,9 @@ The workflow should read the existing repository secrets through environment var
 | `E2E_USERNAME` | `E2E_USERNAME` | QA account nickname or email |
 | `E2E_PASSWORD` | `E2E_PASSWORD` | QA account password |
 
-If the keys already created use different names, map those exact names into the same runtime environment variables in the workflow. Do not create duplicate secrets or paste their values into chat to resolve a naming mismatch.
+The existing GitHub Actions secret names supplied for this project are `Login_Name` and `Login_password`. Map them into the stable runtime environment variables `E2E_USERNAME` and `E2E_PASSWORD` in the workflow. Do not create duplicate secrets or paste their values into chat.
 
-The base URL is not a credential. Prefer a GitHub Actions variable such as `E2E_BASE_URL` for the test target, or a workflow input where appropriate. Use separate environment-scoped values for preview/staging and production.
+The base URL is not a credential. The user supplied `https://pascohub.vercel.app` as the initial target; this is the live production site, not a separate staging environment. Set it as `E2E_BASE_URL` for the initial public, read-only smoke suite. Use a separate environment-scoped URL for preview/staging when one is available.
 
 ### Credential handling requirements
 
