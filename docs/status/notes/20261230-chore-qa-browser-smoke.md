@@ -32,3 +32,11 @@ npx playwright show-report test-results/html-report
 ```
 
 On PowerShell, set the URL first with `$env:E2E_BASE_URL = "https://pascohub.vercel.app"`.
+
+## Verification (2026-12-30)
+
+- Branch push browser run #2: 8 tests passed on Chromium desktop and mobile; no skips.
+- Pull-request browser run #3: 8 tests passed on Chromium desktop and mobile; no skips.
+- Pull-request CI run #4: client lint/build passed; 31 Vitest files and 222 tests passed. Server lint/build passed; 8 Vitest files and 147 tests passed.
+- The PR-run artifact was uploaded successfully: [download Playwright report](https://github.com/daveahorlu-stem/pascohub/actions/runs/52759332965/artifacts/18243703015).
+- Both browser runs were anonymous and read-only. No production records or files were created or changed.
