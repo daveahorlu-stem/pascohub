@@ -71,7 +71,7 @@ test('the public About page has no horizontal overflow at supported widths', asy
 test('a guest is redirected from Upload to login without opening the upload form', async ({ page }) => {
   await page.goto('/upload');
 
-  await expect(page).toHaveURL(/\\/login\\?next=%2Fupload$/);
+  await expect(page).toHaveURL((url) => url.pathname === '/login' && url.searchParams.get('next') === '/upload');
   await expect(page.getByRole('heading', { name: 'Log in', exact: true })).toBeVisible();
   await expect(page.getByLabel('Nickname or email')).toBeVisible();
   await expect(page.getByLabel('Password')).toBeVisible();
