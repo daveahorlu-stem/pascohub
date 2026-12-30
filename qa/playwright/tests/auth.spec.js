@@ -1,0 +1,54 @@
+import { test, expect } from './fixtures.js';
+
+// Do not retain a trace for credential entry: traces may include typed values or auth request payloads.
+// Failure screenshots remain enabled by the shared Playwright configuration.
+test.use({ trace: 'off' });
+
+test('QA account can log in, navigate protected pages, reload, and log out', async ({ page }) => {
+  const username = process.env.E2E_USERNAME;
+  const password = process.env.E2E_PASSWORD;
+
+  expect(username, 'E2E_USERNAME must be mapped from the existing Login_Name secret').toBeTruthy();
+  expect(password, 'E2E_PASSWORD must be mapped from the existing Login_password secret').toBeTruthy();
+
+  // Begin with a protected destination to verify the return-to-page flow after authentication.
+  await page.goto('/upload');
+  await expect(page).toHaveURL(/\\/login\\?next=/);
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
+
+  const usernameField = page.getByLabel('Nickname or email');
+  await usernameField.fill(username);
+  await page.getByLabel('Password').fill(password);
+
+  // Keep the account identifier out of failure screenshots.
+  await page.addStyleTag({
+    content: 'input[autocomplete="username"] { color: transparent !important; text-shadow: none !important; caret-color: transparent !important; }',
+  });
+
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+
+  await expect(page).toHaveURL(/\\/upload$/);
+  await expect(page.getByRole('heading', { name: 'Upload a paper' })).toBeVisible();
+
+  // Reload must preserve the authenticated session; do not submit the upload form.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Upload a paper' })).toBeVisible();
+
+  // Navigate to the signed-in user's profile through the account menu.
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'My profile' }).click();
+  await expect(page).toHaveURL(/\\/u\\/[^/]+$/);
+
+  // Return to Upload directly to confirm the protected route remains accessible.
+  await page.goto('/upload');
+  await expect(page.getByRole('heading', { name: 'Upload a paper' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await expect(page).toHaveURL(/\\/$/);
+
+  // A logged-out browser must be sent back to login when opening a protected page.
+  await page.goto('/upload');
+  await expect(page).toHaveURL(/\\/login(?:\\?|$)/);
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
+});
