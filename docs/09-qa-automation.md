@@ -136,8 +136,10 @@ Upload tests must follow the existing contract in [04-data-contract.md](04-data-
 2. Confirm a guest cannot use the protected upload action.
 3. Exercise required-field validation without submitting a file.
 4. Exercise no-file, unsupported-type, mixed-file, over-count and over-size validation using safe fixtures.
-5. Exercise file selection, preview/removal and retry after a simulated network interruption.
-6. In the isolated QA environment only, submit a synthetic permitted file.
+5. Verify the documented upload contract: JPEG, PNG, WebP and PDF; maximum 10 MB per file; up to 10 images or one PDF; reject multiple PDFs and mixed image/PDF selections. Treat HEIC as browser-dependent and assert the actual product behaviour rather than assuming universal support.
+6. Verify extension/MIME/content mismatch rejection where the form and server expose the validation path. Use harmless synthetic fixtures; do not send malformed or oversized payloads to production endpoints if they could consume significant bandwidth or trigger service strain.
+7. Exercise file selection, preview/removal and retry after a simulated network interruption.
+8. In the isolated QA environment only, submit a synthetic permitted file.
 7. Verify the created paper and file metadata through the UI/API without exposing private account data.
 8. Clean up only the record created by that test run, and only through an approved, deterministic cleanup path.
 9. If cleanup cannot be proven safe, leave the test blocked rather than risk deleting unrelated data.
@@ -200,19 +202,21 @@ Do not introduce new packages or change package manifests until the lead approve
 ### Phase 3 — Authenticated journeys and isolated write regression
 
 **Phase 3A — Use the existing account against the confirmed live URL**
-- [ ] Map the existing `Login_Name` and `Login_password` secrets into the test process.
-- [ ] Verify valid login, logout and expected handling of invalid credentials.
+- [x] Map the existing `Login_Name` and `Login_password` secrets into the test process as `E2E_USERNAME` and `E2E_PASSWORD`.
+- [ ] Establish the first successful login result and record the post-login destination.
+- [ ] Verify navigation between the authenticated Upload page and the user's own profile; verify direct `/profile` navigation resolves to the profile route.
 - [ ] Verify session persistence across reloads and navigation.
-- [ ] Verify protected-route access and guest-versus-authenticated behaviour.
+- [ ] Verify logout and that a protected route returns to login afterwards.
+- [ ] Verify expected handling of invalid credentials only after the first successful login baseline is established; avoid repeated attempts that could trigger account lockout/rate limits.
 - [ ] Verify authenticated pages and account information in read-only mode.
-- [ ] Exercise upload form validation, file selection and recovery without submitting or creating records.
+- [ ] Exercise upload form validation, supported file formats, file count and size boundaries, preview/removal and rejection handling without submitting or creating records.
 
 **Phase 3B — Only after discussion and approval**
 - [ ] Confirm isolated database/storage and a deterministic cleanup method.
 - [ ] Discuss any additional account, role or provider setup required.
 - [ ] Enable successful upload, persistent writes and deletion only in the isolated QA environment.
 
-**Exit gate:** Phase 3A passes using the one existing account without production data mutation. Phase 3B remains blocked until its additional requirements are discussed and approved.
+**Exit gate:** Phase 3A passes using the one existing account without production data mutation. The first authentication run must produce a login/navigation result and a downloadable report. File validation tests must not create a paper or upload to production storage. Phase 3B remains blocked until its additional requirements are discussed and approved.
 
 ### Phase 4 — Production smoke and broader regression
 
@@ -243,3 +247,17 @@ The next implementation task should be a separate branch/PR after the lead appro
 - [DEPLOYMENT.md](DEPLOYMENT.md) — production deployment and service settings.
 - [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) — file ownership and repository structure.
 - [AGENTS.md](../AGENTS.md) — repository rules.
+
+
+## 13. Clarified live upload boundary and first authentication run
+
+The first live authentication run is authorised to sign in with the existing QA account, inspect protected pages, navigate between them, reload, and log out. It must not submit the upload form or create, modify or delete any production record. Authentication and navigation are production-safe checks; they do not require a separate database or storage service.
+
+Upload validation is split into two distinct scopes:
+
+- **Allowed in the initial live suite:** inspect the upload form; validate required metadata; select safe local fixtures; test client-side type, count and size rules; test preview/removal; and verify rejection/recovery paths that do not create a paper or store a file. Do not send deliberately huge or malformed payloads to production if that could impose material load.
+- **Separate approval gate:** a successful upload, even of a synthetic paper, creates a persistent production record and may store a file. It is not included in this approval to begin login/navigation testing. No production upload, cleanup or deletion is authorised by this plan update.
+
+The documented upload limits are JPEG, PNG, WebP and PDF; 10 MB maximum per file; up to 10 images or one PDF; no multiple PDFs and no mixing images with a PDF. HEIC support may vary by browser. Keep format/size validation results separate from successful upload-processing results.
+
+For evidence, keep screenshots and failure traces for the public read-only suite. The credential-entry authentication spec must not retain a trace because browser traces can capture form actions and request payloads; keep failure screenshots enabled with the credential fields visually redacted. Never attach authentication storage state or secret values to artifacts.
