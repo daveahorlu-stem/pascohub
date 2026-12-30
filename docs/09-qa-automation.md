@@ -34,22 +34,20 @@ The first implementation should prove the Playwright runner and artifact upload 
 
 ## 3. Test account and secrets
 
-Use a dedicated QA user account with the ordinary signed-in `USER` role. The account is for automation only; do not use a personal or administrator account for routine browser tests.
-
-The user has confirmed that the QA account is permitted to exercise the authenticated upload journey. The actual credential values must remain in GitHub Actions secrets and must never be copied into this document, a commit, workflow YAML, issue, PR, console output, screenshot, trace or report.
+Use the one existing QA test account already created for this project. Do not create another account for the initial test phase. Confirm its actual role and permissions from the application; do not assume it is an ordinary `USER` or an administrator. Use this same account for the agreed authentication checks. The account's credentials must remain in GitHub Actions secrets and must never be copied into this document, a commit, workflow YAML, issue, PR, console output, screenshot, trace or report.
 
 ### Secret names
 
-The workflow should read the existing repository secrets through environment variables. Use these canonical names if they match the keys already created:
+The workflow should read the existing repository secrets through environment variables. The exact secret names have already been confirmed:
 
 | GitHub Actions secret | Runtime environment variable | Purpose |
 | --- | --- | --- |
 | `E2E_USERNAME` | `E2E_USERNAME` | QA account nickname or email |
 | `E2E_PASSWORD` | `E2E_PASSWORD` | QA account password |
 
-The existing GitHub Actions secret names supplied for this project are `Login_Name` and `Login_password`. Map them into the stable runtime environment variables `E2E_USERNAME` and `E2E_PASSWORD` in the workflow. Do not create duplicate secrets or paste their values into chat.
+The existing GitHub Actions secrets for the one QA account are `Login_Name` and `Login_password`. Map them into the stable runtime environment variables `E2E_USERNAME` and `E2E_PASSWORD` in the workflow. These secrets are already created; do not request or create duplicates and never paste their values into chat.
 
-The base URL is not a credential. The user supplied `https://pascohub.vercel.app` as the initial target; this is the live production site, not a separate staging environment. Set it as `E2E_BASE_URL` for the initial public, read-only smoke suite. Use a separate environment-scoped URL for preview/staging when one is available.
+The base URL is not a credential. The confirmed initial target is `https://pascohub.vercel.app`, the live production site. Set it as `E2E_BASE_URL`. The initial suite may include the agreed authentication checks using the existing QA account, in addition to public-page checks. Keep production interactions read-only and non-destructive: do not submit uploads or perform persistent writes/deletions. A separate preview/staging URL is not a prerequisite for login testing.
 
 ### Credential handling requirements
 
@@ -67,13 +65,13 @@ The deployment documentation identifies the production Cloudinary folder as `pro
 | Operation | Dedicated QA/staging environment | Production |
 | --- | --- | --- |
 | Public page and API smoke checks | Allowed | Allowed, read-only |
-| Login and authenticated read-only checks | Allowed | Only with the dedicated QA account and explicit production-safe configuration |
-| Upload validation that does not submit | Allowed | Allowed |
+| Login, logout, session persistence and authenticated read-only checks | Allowed | Allowed with the one existing QA account; use production-safe configuration |
+| Upload form and file validation that does not submit | Allowed | Allowed |
 | Successful upload using synthetic, authorised test files | Allowed | Not in the initial production suite |
 | Delete/cleanup of test records | Only QA-owned test records, with a verified cleanup path | Never as an automated test in the initial suite |
 | Votes, reports, views designed to change user scores, admin actions | Isolated test data only | Excluded |
 
-Before successful-upload automation is enabled, confirm that the target has an isolated test database and file-storage location, and that cleanup can identify only records created by the QA account and test run. A staging environment must not share production data or the production Cloudinary folder.
+Before successful-upload automation, deletion or other persistent-write tests are enabled, confirm that the target has an isolated test database and file-storage location, and that cleanup can identify only records created by the QA account and test run. These write tests require isolation; login and authenticated read-only tests do not.
 
 Use small synthetic PDFs or images created for testing, with no real student papers, personal data or copyrighted content. The test must record a run-specific marker in a supported test field or metadata only if the existing contract permits it; do not add hidden production fields just for tests.
 
@@ -178,11 +176,11 @@ Do not introduce new packages or change package manifests until the lead approve
 
 ## 10. Rollout and acceptance gates
 
-### Phase 1 — Runner and downloadable report
+### Phase 1 — Runner, downloadable report and existing-account authentication
 
-- [ ] Confirm the exact names of the GitHub secrets already configured (names only; never values).
+- [x] Confirm the existing GitHub secret names: `Login_Name` and `Login_password` (values remain private).
 - [ ] Confirm the fork's Actions settings permit the workflow and artifact upload.
-- [ ] Confirm the preview/staging base URL and that it does not point at production.
+- [x] Confirm the initial target: `https://pascohub.vercel.app` (production; no staging URL is required for the initial authentication checks).
 - [ ] Obtain lead approval for the Playwright package and workflow-file changes.
 - [ ] Add a minimal Chromium smoke test on this branch.
 - [ ] Upload the HTML report and ZIP artifact even when the smoke test fails.
@@ -199,20 +197,27 @@ Do not introduce new packages or change package manifests until the lead approve
 
 **Exit gate:** repeatable green run against the intended preview target, with useful evidence on a deliberate failure.
 
-### Phase 3 — Authenticated and upload journeys
+### Phase 3 — Authenticated journeys and isolated write regression
 
-- [ ] Wire the existing QA secrets into the test process.
-- [ ] Verify login, session handling and protected route access.
-- [ ] Add upload validation and recoverability checks.
-- [ ] Confirm isolated database/storage and safe cleanup.
-- [ ] Enable successful upload only against the isolated QA environment.
+**Phase 3A — Use the existing account against the confirmed live URL**
+- [ ] Map the existing `Login_Name` and `Login_password` secrets into the test process.
+- [ ] Verify valid login, logout and expected handling of invalid credentials.
+- [ ] Verify session persistence across reloads and navigation.
+- [ ] Verify protected-route access and guest-versus-authenticated behaviour.
+- [ ] Verify authenticated pages and account information in read-only mode.
+- [ ] Exercise upload form validation, file selection and recovery without submitting or creating records.
 
-**Exit gate:** successful upload and cleanup are repeatable and restricted to the test run's own records.
+**Phase 3B — Only after discussion and approval**
+- [ ] Confirm isolated database/storage and a deterministic cleanup method.
+- [ ] Discuss any additional account, role or provider setup required.
+- [ ] Enable successful upload, persistent writes and deletion only in the isolated QA environment.
 
-### Phase 4 — Production smoke and scheduled regression
+**Exit gate:** Phase 3A passes using the one existing account without production data mutation. Phase 3B remains blocked until its additional requirements are discussed and approved.
 
-- [ ] Add short read-only production smoke after a confirmed deployment.
-- [ ] Add manual and scheduled regression against the dedicated QA environment.
+### Phase 4 — Production smoke and broader regression
+
+- [ ] Add short production smoke after a confirmed deployment, including the agreed read-only authenticated checks where appropriate.
+- [ ] Discuss and configure manual or scheduled regression against an isolated QA environment only if broader write testing is required.
 - [ ] Add accessibility, performance and security checks with agreed baselines.
 - [ ] Set artifact retention and review access.
 
@@ -225,9 +230,9 @@ This documentation branch changes documentation only. It does not add Playwright
 The next implementation task should be a separate branch/PR after the lead approves:
 - the Playwright dependency and exact version;
 - the workflow file and trigger strategy;
-- the initial preview/staging URL;
-- the exact existing secret names (names only);
-- the test account's intended role and isolated test-data cleanup approach.
+- any additional environment URL, only if isolated write testing is later approved;
+- any additional account or role, only if later tests demonstrably require it;
+- the isolated test-data cleanup approach before enabling persistent writes.
 
 ## 12. Related project documentation
 
