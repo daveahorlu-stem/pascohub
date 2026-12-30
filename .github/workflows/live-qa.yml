@@ -48,6 +48,9 @@ jobs:
 
       - name: Run live-site browser tests
         working-directory: qa/playwright
+        env:
+          E2E_USERNAME: ${{ secrets.Login_Name }}
+          E2E_PASSWORD: ${{ secrets.Login_password }}
         run: npm test
 
       - name: Upload Playwright HTML report and failure evidence
