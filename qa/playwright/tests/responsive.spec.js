@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 test('Search and the main navigation fit the configured viewport', async ({ page }) => {
   await page.goto('/search');

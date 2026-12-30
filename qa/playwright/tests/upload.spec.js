@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 test('a guest is asked to log in before opening the upload form', async ({ page }) => {
   await page.goto('/upload');

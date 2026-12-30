@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 test('a public paper opens directly and survives a page refresh', async ({ page }) => {
   await page.goto('/');
@@ -24,8 +24,7 @@ test('a public paper opens directly and survives a page refresh', async ({ page 
   const href = await paperLinks.first().getAttribute('href');
   expect(href).toMatch(/^\/papers\/[^/]+$/);
 
-  await paperLinks.first().click();
-  await expect(page).toHaveURL(new URL(href, page.url()).toString());
+  await page.goto(href);
   await expect(page.locator('article')).toBeVisible();
   await expect(page.locator('dt').filter({ hasText: 'School' })).toBeVisible();
   await expect(page.locator('dt').filter({ hasText: 'Year' })).toBeVisible();

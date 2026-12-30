@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 test('guest can enter Home and see the school search', async ({ page }) => {
   await page.goto('/');

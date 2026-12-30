@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 test('Search opens for a guest and the sort control responds', async ({ page }) => {
   await page.goto('/search');
