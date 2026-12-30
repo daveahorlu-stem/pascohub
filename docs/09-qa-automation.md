@@ -30,7 +30,7 @@ The QA layer will be added alongside the existing lint, build and Vitest checks.
 
 **Environment rule:** preview tests must target a preview deployment for the commit being tested. Production tests must target the deployed production version; they cannot prove that an unmerged branch works.
 
-The first implementation should prove the Playwright runner and artifact upload on this fork before enabling schedules or production triggers. Because the supplied initial target is production, its first run must be limited to anonymous, read-only public-page checks; do not perform login, uploads, writes or destructive actions against this target. A workflow added only on a non-default branch may not be available to GitHub's manual-dispatch UI until it exists on the default branch. Use a branch push trigger for the first proof.
+The first implementation should prove the Playwright runner and artifact upload on this fork. The supplied initial target is production, so begin with anonymous public-page checks and the explicitly agreed authentication checks using the one existing QA account. Keep all production interactions non-destructive: do not submit uploads, create or modify records, or perform deletion. A workflow added only on a non-default branch may not be available to GitHub's manual-dispatch UI until it exists on the default branch. Use a branch push trigger for the first proof.
 
 ## 3. Test account and secrets
 
